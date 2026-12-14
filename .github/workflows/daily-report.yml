@@ -2,14 +2,21 @@ name: Daily tracker report
 
 on:
   schedule:
-    # 22:30 UTC every day = 23:30 in summer (BST), 22:30 in winter (GMT)
+    # 22:30 UTC every day = 23:30 in summer (BST), 22:30 in winter (GMT), plus two backstop runs.
+    # GitHub often starts scheduled runs hours late; each run works out which days are due, so nothing is sent twice.
     - cron: '30 22 * * *'
+    - cron: '40 5 * * *'
+    - cron: '40 12 * * *'
   workflow_dispatch:
     inputs:
       date:
-        description: 'Report date as YYYY-MM-DD (leave blank for today)'
+        description: 'Blank = last finished day. One date YYYY-MM-DD, or a range YYYY-MM-DD..YYYY-MM-DD'
         required: false
         default: ''
+      what:
+        description: 'both, tracker (daily tracker report only) or files (daily MEWP and harness files only)'
+        required: false
+        default: 'both'
 
 permissions:
   contents: read
@@ -28,10 +35,11 @@ jobs:
         with:
           node-version: '20'
       - name: Install report tools
-        run: npm install --no-save --no-package-lock --no-audit --no-fund firebase-admin@12.7.0 pdfmake@0.2.7
-      - name: Make the report and send it to SharePoint
+        run: npm install --no-save --no-package-lock --no-audit --no-fund firebase-admin@12.7.0 pdfmake@0.2.7 pdf-lib@1.17.1
+      - name: Make the reports and daily files and send them to SharePoint
         run: node scripts/daily-report.js
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           REPORT_DATE: ${{ github.event.inputs.date }}
+          WHAT: ${{ github.event.inputs.what }}
           TZ: Europe/London

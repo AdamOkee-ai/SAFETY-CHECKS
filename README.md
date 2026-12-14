@@ -5,7 +5,8 @@ OKEE's daily MEWP inspection and harness check app, with a site tracker for supe
 - **Site staff** open the link and pick their name from the site list. If their name is missing they can add it, and it's flagged for a supervisor to check. They don't need an account.
 - **MEWP Daily Inspection:** one report per machine per day. All 33 checks, a note for every failed check, both sign-offs (name, title, signature) and the sheet details must be done before the PDF can be created. Comments are required when a check fails.
 - **Harness Inspection Register:** one card per harness. All the sheet details, the wearer, the four dates and the signature are required. The 9 tickboxes, the asset and serial numbers and the comments are optional.
-- **Every submitted report** creates a PDF, is uploaded to SharePoint (when the flow is set up) and is recorded on the site tracker.
+- **Every submitted report** creates a PDF, is uploaded to SharePoint (when the flow is set up) into `<type> Inspections/Individual reports/<yyyy-mm>`, and is recorded on the site tracker.
+- **Every night** one PDF per day is made for all MEWP inspections (`MEWP Inspections/MEWP_<date>.pdf`) and all harness checks (`Harness Inspections/Harness_<date>.pdf`), each with an index page. A late report for a recent day rebuilds that day's file.
 - **Supervisors** sign in to see the tracker. For each day it shows how many people have done their harness check and how many MEWPs have been inspected, who and what is still missing, and a 14-day history. From the tracker they can download any report or the day's status as a CSV.
 
 ## Files
@@ -48,7 +49,7 @@ OKEE's daily MEWP inspection and harness check app, with a site tracker for supe
 The steps are in the app under **Site settings → SharePoint upload → How to set up the flow**. When the link is saved there, every phone uploads automatically. Without it, reports are still recorded on the tracker, and supervisors can download any PDF from there.
 
 ## Daily report (automatic)
-Every night at 22:30 UTC (23:30 in summer, 22:30 in winter) a GitHub job (`.github/workflows/daily-report.yml`) makes a PDF of that day's site tracker. It saves the PDF on the tracker under **Daily reports** and sends it to SharePoint (`Safety/Daily Tracker Reports`) when the upload link is set in Site settings. Supervisors can also make one at any time with **Daily report (PDF)** on the tracker.
+Every night at 22:30 UTC (23:30 in summer, 22:30 in winter) a GitHub job (`.github/workflows/daily-report.yml`) makes a PDF of that day's site tracker and the day's combined MEWP and harness files. GitHub often starts scheduled runs hours late, so there are two backstop runs and each run sends whatever finished days are still due. It saves the PDF on the tracker under **Daily reports** and sends it to SharePoint (`Safety/Daily Tracker Reports`) when the upload link is set in Site settings. Supervisors can also make one at any time with **Daily report (PDF)** on the tracker.
 
 One-off setup:
 1. Firebase console → Project settings → **Service accounts** → **Generate new private key**. A `.json` file downloads.

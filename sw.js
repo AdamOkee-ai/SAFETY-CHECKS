@@ -1,6 +1,6 @@
 /* Site Safety Checks offline layer: keeps the app, its libraries and fonts on the phone.
    Site data is cached by Firestore; this file never touches it. Bump VERSION on every change. */
-const VERSION = 'ssc-2026-11-18-1';
+const VERSION = 'ssc-2026-12-14-1';
 const SHELL = ['./', 'index.html', 'app.js', 'report.js', 'firebase-shim.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'favicon.ico', 'icons/favicon-32.png', 'icons/favicon-16.png', 'icons/favicon-96.png'];
 const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const CDN = [FB + 'firebase-app.js', FB + 'firebase-auth.js', FB + 'firebase-firestore.js',

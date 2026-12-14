@@ -643,7 +643,7 @@ function settingsView() {
       <li>Add <b>SharePoint › Create file</b>. Folder path: <code>/Shared Documents/Safety/</code> then dynamic <code>folder</code>. File name: <code>fileName</code>. File content: expression <code>base64ToBinary(triggerBody()?['contentBase64'])</code>.</li>
       <li>Add <b>Response</b>: status <code>200</code>, body <code>{"ok": true, "url": "<i>Link to item</i>"}</code>.</li>
       <li>Save, copy the HTTP POST URL and paste it above.</li></ol>
-      <p class="muted">Reports go to <code>Safety/MEWP Inspections</code> and <code>Safety/Harness Inspections</code>. The HTTP trigger needs Power Automate Premium on the flow owner's account.</p></details></section>
+      <p class="muted">Each report goes to <code>MEWP Inspections/Individual reports/&lt;month&gt;</code> or <code>Harness Inspections/Individual reports/&lt;month&gt;</code>, and every night one file per day (all MEWP inspections, all harness checks) is saved in <code>MEWP Inspections</code> and <code>Harness Inspections</code>. The HTTP trigger needs Power Automate Premium on the flow owner's account.</p></details></section>
   ${B.kind === "firebase" ? `<section class="card"><h2>Supervisors</h2><p class="muted" style="margin:0;font-size:13px">Supervisors see the tracker and site list. Add the email they sign in with.</p>
     <div class="fields"><div class="field"><label for="supEmail">Email</label><input id="supEmail" type="email" autocomplete="off"></div></div><button class="ghost" type="button" data-act="addsup">Add supervisor</button>
     <ul class="plist">${(CFG.owners || []).map(e => `<li><span class="nm">${esc(e)}</span><span class="chip">Owner</span></li>`).join("")}${D.members.filter(m => !(CFG.owners || []).includes(m.id)).map(m => `<li><span class="nm">${esc(m.id)}</span><button class="chipbtn danger" type="button" data-act="rmsup" data-id="${esc(m.id)}">Remove</button></li>`).join("")}</ul></section>` : ""}
@@ -1012,9 +1012,9 @@ function submissionDoc(form) {
 function names(form) {
   const clean = s => String(s || "").trim().replace(/[^\w\-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   const now = new Date(); const stamp = pad2(now.getHours()) + pad2(now.getMinutes()) + pad2(now.getSeconds());
-  if (form === "mewp") { const h = S.mewp.header; return { folder: "MEWP Inspections", fileName: ["MEWP", h.date, clean(mewpLabel(S.mewp.mewpId)), clean(PM()[S.mewp.operator.pid].name), stamp].filter(Boolean).join("_") + ".pdf" }; }
+  if (form === "mewp") { const h = S.mewp.header; return { folder: "MEWP Inspections/Individual reports/" + todayISO().slice(0, 7), fileName: ["MEWP", h.date, clean(mewpLabel(S.mewp.mewpId)), clean(PM()[S.mewp.operator.pid].name), stamp].filter(Boolean).join("_") + ".pdf" }; }
   const h = S.harness.header, first = PM()[S.harness.rows[0].pid];
-  return { folder: "Harness Inspections", fileName: ["Harness", h.date, clean(first.name) + (S.harness.rows.length > 1 ? "-and-" + (S.harness.rows.length - 1) + "-more" : ""), stamp].join("_") + ".pdf" };
+  return { folder: "Harness Inspections/Individual reports/" + todayISO().slice(0, 7), fileName: ["Harness", h.date, clean(first.name) + (S.harness.rows.length > 1 ? "-and-" + (S.harness.rows.length - 1) + "-more" : ""), stamp].join("_") + ".pdf" };
 }
 async function uploadPdf() {
   try {

@@ -89,7 +89,7 @@ const T = {
     uploaded: "Uploaded to the SharePoint safety folder.", openInSp: "Open in SharePoint",
     uploadFailed: "Upload didn't go through. Check the signal, then try again, or download the PDF and add it to SharePoint yourself.",
     tryAgain: "Try upload again", download: "Download PDF", share: "Share PDF", close: "Done",
-    reportReady: "Report ready", notSetUp: "Automatic upload isn't set up on this device yet, so download or share the PDF instead.",
+    nightly: "Saved. It goes into tonight\u2019s combined SharePoint file for today.", reportReady: "Report ready", notSetUp: "Automatic upload isn't set up on this device yet, so download or share the PDF instead.",
     artifactNote: "Automatic upload works from the hosted copy of this app. Here, download the PDF and add it to SharePoint.",
     saved: "Saved on this phone", lang: "Language", pdfFail: "The report couldn't be created. Check the signal and try again.",
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], dayN: "Day"
@@ -129,7 +129,7 @@ const T = {
     uploaded: "Încărcat în dosarul de siguranță SharePoint.", openInSp: "Deschide în SharePoint",
     uploadFailed: "Încărcarea nu a reușit. Verificați semnalul și încercați din nou sau descărcați PDF-ul.",
     tryAgain: "Încearcă din nou", download: "Descarcă PDF", share: "Trimite PDF", close: "Gata",
-    reportReady: "Raport gata", notSetUp: "Încărcarea automată nu este configurată pe acest dispozitiv. Descărcați sau trimiteți PDF-ul.",
+    nightly: "Salvat. Va fi inclus \u00een fi\u0219ierul zilnic SharePoint din aceast\u0103 sear\u0103.", reportReady: "Raport gata", notSetUp: "Încărcarea automată nu este configurată pe acest dispozitiv. Descărcați sau trimiteți PDF-ul.",
     artifactNote: "Încărcarea automată funcționează din versiunea găzduită a aplicației. Aici, descărcați PDF-ul.",
     saved: "Salvat pe acest telefon", lang: "Limba", pdfFail: "Raportul nu a putut fi creat. Verificați semnalul și încercați din nou.",
     days: ["Lun", "Mar", "Mie", "Joi", "Vin", "Sâm", "Dum"], dayN: "Ziua"
@@ -169,7 +169,7 @@ const T = {
     uploaded: "Wysłano do folderu bezpieczeństwa w SharePoint.", openInSp: "Otwórz w SharePoint",
     uploadFailed: "Wysyłanie nie powiodło się. Sprawdź zasięg i spróbuj ponownie albo pobierz PDF.",
     tryAgain: "Spróbuj ponownie", download: "Pobierz PDF", share: "Udostępnij PDF", close: "Gotowe",
-    reportReady: "Raport gotowy", notSetUp: "Automatyczne wysyłanie nie jest skonfigurowane na tym urządzeniu. Pobierz lub udostępnij PDF.",
+    nightly: "Zapisano. Raport trafi do dzisiejszego zbiorczego pliku w SharePoint wieczorem.", reportReady: "Raport gotowy", notSetUp: "Automatyczne wysyłanie nie jest skonfigurowane na tym urządzeniu. Pobierz lub udostępnij PDF.",
     artifactNote: "Automatyczne wysyłanie działa w hostowanej wersji aplikacji. Tutaj pobierz PDF.",
     saved: "Zapisano na tym telefonie", lang: "Język", pdfFail: "Nie udało się utworzyć raportu. Sprawdź zasięg i spróbuj ponownie.",
     days: ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"], dayN: "Dzień"
@@ -501,7 +501,7 @@ function markMissing(scroll) {
 function refreshBar() {
   if (!(view === "mewp" || view === "harness") || !B) return;
   const n = missing(view).length; const go = $("#go");
-  go.textContent = n ? t("create") : (flowUrl() && B.canUpload ? t("createUpload") : t("create"));
+  go.textContent = t("create");
   go.classList.toggle("dim", n > 0); go.setAttribute("aria-describedby", "saved");
   $("#saved").innerHTML = n ? `<b>${n}</b> ${esc(t("left"))}` : `<span class="okdot">✓</span> ${esc(t("saved"))}`;
   if (showMissing[view]) markMissing(false);
@@ -525,7 +525,7 @@ function trackerView() {
   ensureRange(trackDate);
   const st = dayStatus(trackDate); const pm = PM(), mm = MM();
   const dn = T.en.days[dayIdx(trackDate)];
-  const subBtn = s => `<button type="button" class="chipbtn" data-act="getpdf" data-id="${s.id}" title="${esc(s.fileName || "")}">${hhmm(s.at)} PDF</button>${s.failCount ? `<span class="chip f">${s.failCount} fail</span>` : ""}${!s.uploaded && flowUrl() ? `<span class="chip w">not in SharePoint</span>` : ""}`;
+  const subBtn = s => `<button type="button" class="chipbtn" data-act="getpdf" data-id="${s.id}" title="${esc(s.fileName || "")}">${hhmm(s.at)} PDF</button>${s.failCount ? `<span class="chip f">${s.failCount} fail</span>` : ""}`;
   const pName = id => pm[id] ? `${esc(pm[id].name)}<small>${esc(pm[id].company || "")}</small>` : `<i>Removed person</i>`;
   const hist = []; for (let i = 0; i < 14; i++) { const d = iso(addDays(parseISO(trackDate), -i)); const s = dayStatus(d); hist.push([d, s]); }
   const outstanding = st.h.missing.length + st.m.missing.length;
@@ -538,7 +538,7 @@ function trackerView() {
     <div class="stat"><span class="eyebrow">Harness checks</span><b>${st.h.done.length}<small> / ${st.h.total}</small></b>${ring(st.h.done.length, st.h.total)}<span class="muted">${st.h.missing.length ? st.h.missing.length + (st.h.missing.length === 1 ? " person" : " people") + " not done" : "Everyone done"}</span></div>
     <div class="stat"><span class="eyebrow">MEWP inspections</span><b>${st.m.done.length}<small> / ${st.m.total}</small></b>${ring(st.m.done.length, st.m.total)}<span class="muted">${st.m.missing.length ? st.m.missing.length + (st.m.missing.length === 1 ? " machine" : " machines") + " not done" : "All machines done"}</span></div>
   </div>
-  <div class="statline"><span><b>${st.subs.length}</b> reports</span><span class="${st.fails ? "fbad" : ""}"><b>${st.fails}</b> failed checks</span>${flowUrl() ? `<span class="${st.notUploaded ? "fbad" : ""}"><b>${st.notUploaded}</b> not in SharePoint</span>` : ""}
+  <div class="statline"><span><b>${st.subs.length}</b> reports</span><span class="${st.fails ? "fbad" : ""}"><b>${st.fails}</b> failed checks</span>
     <button type="button" class="chipbtn" data-act="csv">Download day (CSV)</button><button type="button" class="chipbtn" data-act="dailyreport">Daily report (PDF)</button>${!st.closed ? `<button type="button" class="chipbtn" data-act="closed" data-v="1">Mark site closed</button>` : ""}</div>
 
   <section class="card"><h2>Harness: not done <span class="count ${st.h.missing.length ? "bad" : ""}">${st.h.missing.length}</span></h2>
@@ -643,7 +643,7 @@ function settingsView() {
       <li>Add <b>SharePoint › Create file</b>. Folder path: <code>/Shared Documents/Safety/</code> then dynamic <code>folder</code>. File name: <code>fileName</code>. File content: expression <code>base64ToBinary(triggerBody()?['contentBase64'])</code>.</li>
       <li>Add <b>Response</b>: status <code>200</code>, body <code>{"ok": true, "url": "<i>Link to item</i>"}</code>.</li>
       <li>Save, copy the HTTP POST URL and paste it above.</li></ol>
-      <p class="muted">Each report goes to <code>MEWP Inspections/Individual reports/&lt;month&gt;</code> or <code>Harness Inspections/Individual reports/&lt;month&gt;</code>, and every night one file per day (all MEWP inspections, all harness checks) is saved in <code>MEWP Inspections</code> and <code>Harness Inspections</code>. The HTTP trigger needs Power Automate Premium on the flow owner's account.</p></details></section>
+      <p class="muted">Every night one file per day (all MEWP inspections, all harness checks) is saved in <code>MEWP Inspections</code> and <code>Harness Inspections</code>. Single reports only go to SharePoint on their own (in <code>Individual reports</code>) if a phone could not save them in the app. The HTTP trigger needs Power Automate Premium on the flow owner's account.</p></details></section>
   ${B.kind === "firebase" ? `<section class="card"><h2>Supervisors</h2><p class="muted" style="margin:0;font-size:13px">Supervisors see the tracker and site list. Add the email they sign in with.</p>
     <div class="fields"><div class="field"><label for="supEmail">Email</label><input id="supEmail" type="email" autocomplete="off"></div></div><button class="ghost" type="button" data-act="addsup">Add supervisor</button>
     <ul class="plist">${(CFG.owners || []).map(e => `<li><span class="nm">${esc(e)}</span><span class="chip">Owner</span></li>`).join("")}${D.members.filter(m => !(CFG.owners || []).includes(m.id)).map(m => `<li><span class="nm">${esc(m.id)}</span><button class="chipbtn danger" type="button" data-act="rmsup" data-id="${esc(m.id)}">Remove</button></li>`).join("")}</ul></section>` : ""}
@@ -978,10 +978,12 @@ async function startReport(form) {
     const b64 = await new Promise(res => pdf.getBase64(res));
     current = { form, blob, b64, id: B.newId(), ...names(form), sub: submissionDoc(form) };
   } catch (err) { console.error(err); sheet(`<div class="alert">${esc(t("pdfFail"))}</div><div class="acts"><button class="ghost" type="button" data-close>${esc(t("close"))}</button></div>`); return; }
-  let up = null;
-  if (flowUrl() && B.canUpload) { sheet(`<p style="margin:0"><span class="spin"></span>${esc(t("uploading"))}</p>`); up = await uploadPdf(); }
-  current.sub.uploaded = !!(up && up.ok); current.sub.fileName = current.fileName;
+  // Reports go to SharePoint once a day, in the nightly combined file made from the app's records (scripts/daily-report.js).
+  // A single report is only sent to SharePoint on its own if it could not be saved in the app, so nothing is lost.
+  current.sub.uploaded = false; current.sub.fileName = current.fileName;
   const rec = await record();
+  let up = null;
+  if (rec === "failed" && flowUrl() && B.canUpload) { sheet(`<p style="margin:0"><span class="spin"></span>${esc(t("uploading"))}</p>`); up = await uploadPdf(); }
   local.add({ id: current.id, form, fileName: current.fileName, date: current.sub.date, at: current.sub.at, label: form === "mewp" ? current.sub.mewpLabel : (current.sub.names || []).join(", "), blob: current.blob });
   // the report is in: clear the ticks and signatures for the next one, keep the site details
   const keep = S[form].header; S[form] = form === "mewp" ? newMewp() : newHarness(); S[form].header = { ...keep, date: todayISO() }; if (form === "harness") S.harness.rows[0].dateInspected = todayISO();
@@ -1034,6 +1036,7 @@ function resultSheet(up, rec) {
   let upMsg = "";
   if (up && up.ok) upMsg = `<div class="ok">✓ ${esc(t("uploaded"))}</div>${up.link && /^https:\/\//.test(up.link) ? `<a href="${esc(up.link)}" target="_blank" rel="noopener">${esc(t("openInSp"))}</a>` : ""}`;
   else if (up && !up.ok) upMsg = `<div class="alert">${esc(t("uploadFailed"))}</div>`;
+  else if (rec !== "failed" && flowUrl()) upMsg = `<div class="info">${esc(t("nightly"))}</div>`;
   else if (!flowUrl() || !B.canUpload) upMsg = `<div class="info">${esc(B.canUpload ? t("notSetUp") : t("artifactNote"))}</div>`;
   sheet(`<h2>${esc(t("submitted"))}</h2><p class="muted" style="margin:0;word-break:break-all;font-size:13px">${esc(current.fileName)} · ${Math.max(1, Math.round(current.blob.size / 1024))} KB</p>${recMsg}${upMsg}
     <div class="acts">${up && !up.ok ? `<button class="primary" type="button" id="rRetry">${esc(t("tryAgain"))}</button>` : ""}
